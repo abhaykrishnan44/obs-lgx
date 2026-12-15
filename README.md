@@ -49,8 +49,8 @@ Pass `-DLGX_ROOT=/path/to/lgx2userspace/src/liblgx` if `lgx2userspace` is in a d
 ### 2. Build & Install (MSYS2 UCRT64)
 From an **MSYS2 UCRT64** shell:
 ```bash
-pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-libusb mingw-w64-ucrt-x86_64-pkgconf
-cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DOBS_INSTALL_DIR="C:/Program Files/obs-studio"
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-libusb mingw-w64-ucrt-x86_64-pkgconf
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOBS_INSTALL_DIR="C:/Program Files/obs-studio"
 cmake --build build --parallel
 cmake --install build --prefix "C:/Program Files/obs-studio"
 ```

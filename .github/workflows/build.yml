@@ -77,6 +77,7 @@ jobs:
           install: >-
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-libusb
             mingw-w64-ucrt-x86_64-pkgconf
             git
@@ -91,7 +92,7 @@ jobs:
 
       - name: Configure, build, and stage obs-lgx.dll
         run: |
-          cmake -S obs-lgx -B obs-lgx/build -G "MinGW Makefiles" \
+          cmake -S obs-lgx -B obs-lgx/build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DOBS_INSTALL_DIR="$PWD/obs-sdk" \
             -DLGX_ROOT="$PWD/lgx2userspace/src/liblgx"

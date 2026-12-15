@@ -146,12 +146,19 @@ if(APPLE)
     )
 elseif(WIN32)
     set(OBS_INSTALL_DIR "C:/Program Files/obs-studio" CACHE PATH "Path to OBS Studio installation or SDK")
-    find_library(OBS_LIB NAMES obs obs.dll
+    find_library(OBS_LIB NAMES obs
         HINTS
             "${OBS_INSTALL_DIR}/bin/64bit"
             "${OBS_INSTALL_DIR}/lib"
             "${OBS_INSTALL_DIR}"
     )
+    if(NOT OBS_LIB AND MINGW)
+        find_file(OBS_LIB NAMES obs.dll
+            HINTS
+                "${OBS_INSTALL_DIR}/bin/64bit"
+                "${OBS_INSTALL_DIR}"
+        )
+    endif()
     if(NOT OBS_LIB)
         message(FATAL_ERROR "OBS library (obs.lib or obs.dll) not found. Set -DOBS_INSTALL_DIR=... or -DOBS_LIB=...")
     endif()
