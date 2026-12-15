@@ -1,30 +1,40 @@
-# obs-lgx (AVerMedia LGX / LGX2 Native OBS Source Plugin)
+# obs-lgx (AVerMedia LGX / LGX2 OBS Studio Plugin)
 
-Native OBS Studio capture source (`avermedia_lgx_source`) built on `liblgx-core` and `liblgx-usb` from [`lgx2userspace`](https://github.com/abhaykrishnan44/lgx2userspace/tree/macos-dynamic-res) (fork of [`ChrisAJS/lgx2userspace`](https://github.com/ChrisAJS/lgx2userspace)).
-
-> **Important GC550 Notice:** Built strictly on post-`f150158` `lgx2userspace` (AT88SC anti-clone login replay removed). Still, always read upstream's GC550 safety notes before running on a pristine card. Requires a **USB 3.0 SuperSpeed** cable & port, **SDR**, and **HDCP off** on the HDMI source. Only one app (`obs-lgx` or `LGX Viewer.app`) can claim the USB card at a time.
->
-> **GC550 Limits:** Hardware is HDMI 1.4a (**1080p60 max**, no 4K input). `HDMI OUT` passthrough on GC550 is unverified/may not output a signal under `lgx2userspace`.
-
-### Features
-- Native `YUY2` async video (`1080p`, `720p`, `576p`, `480p`, `640x480`) + `48 kHz` stereo audio in one OBS source
-- Live USB/HDMI status banner inside source Properties (including USB 2.0 vs 3.0 warnings and HDCP status)
-- Auto-reconnect, `Reconnect Device` button, and optional `Deactivate when not showing`
+Use your **AVerMedia Live Gamer Extreme (GC550)** or **LGX2 (GC551)** natively inside **OBS Studio** (video + audio in a single source) on macOS and Windows.
 
 ---
 
-## macOS (OBS 33.x)
+## Quick Start (Download & Install)
 
-### Installing a Prebuilt Release
-Download `obs-lgx-macos-arm64.zip` from the [**Releases page**](https://github.com/abhaykrishnan44/obs-lgx/releases):
-1. Copy `obs-lgx.plugin` into `~/Library/Application Support/obs-studio/plugins/`.
-2. Clear Gatekeeper quarantine (ad-hoc signed without an Apple Developer ID):
-   ```bash
-   xattr -dr com.apple.quarantine "$HOME/Library/Application Support/obs-studio/plugins/obs-lgx.plugin"
-   ```
-3. In OBS, add **Sources → `+` → AVerMedia LGX / LGX2 Capture**.
+### macOS (Apple Silicon, OBS 33.x)
+Run this one command in Terminal (downloads the latest [Release](https://github.com/abhaykrishnan44/obs-lgx/releases), installs `obs-lgx.plugin` into OBS, and clears Gatekeeper quarantine):
+```bash
+curl -fsSL https://raw.githubusercontent.com/abhaykrishnan44/obs-lgx/main/scripts/install-macos.sh | bash
+```
+Then open **OBS Studio** → **Sources** → **`+`** → **AVerMedia LGX / LGX2 Capture**.
 
-### Building from Source
+*(Prefer manual install? Download `obs-lgx-macos-arm64.zip` from [Releases](https://github.com/abhaykrishnan44/obs-lgx/releases), move `obs-lgx.plugin` to `~/Library/Application Support/obs-studio/plugins/`, and run `xattr -dr com.apple.quarantine "$HOME/Library/Application Support/obs-studio/plugins/obs-lgx.plugin"`.)*
+
+### Windows (x64, OBS 33.x — Community / Untested on hardware)
+1. Download and run **`obs-lgx-windows-x64-setup.exe`** from [Releases](https://github.com/abhaykrishnan44/obs-lgx/releases) (or extract `obs-lgx-windows-x64.zip` into `C:\Program Files\obs-studio\`).
+2. **One-time USB driver setup:** Run [Zadig](https://zadig.akeo.ie/), enable **Options → List All Devices**, select **`07ca:4710`** (GC550) or **`07ca:0551`** (GC551), and install **WinUSB** (required so `libusb` can access the card on Windows).
+3. Open **OBS Studio** → **Sources** → **`+`** → **AVerMedia LGX / LGX2 Capture**.
+
+---
+
+## Important Hardware Notes
+- **USB 3.0 Required:** Connect with a **10-pin USB 3.0 Micro-B SuperSpeed cable** into a USB 3.0+ port (a standard Micro-USB 2.0 cable forces 480 Mbps and won't capture).
+- **1080p60 Max / SDR / No HDCP:** GC550 supports up to `1920x1080` @ 60 Hz SDR (`1080p`, `720p`, `576p`, `480p`, `640x480`). Turn **HDR** and **HDCP** off on your console/source. *(macOS HDMI outputs enable HDCP even for desktops.)*
+- **One app at a time:** Close standalone `LGX Viewer` / `lgx2userspace` before opening OBS.
+- **GC550 Safety:** Built on post-`f150158` [`lgx2userspace`](https://github.com/abhaykrishnan44/lgx2userspace/tree/macos-dynamic-res) (fork of [`ChrisAJS/lgx2userspace`](https://github.com/ChrisAJS/lgx2userspace)) with the AT88SC anti-clone login replay removed and the `FrameBuilder` carry-byte fix applied.
+- **GC550 `HDMI OUT` passthrough:** Unverified / may not output a signal under `lgx2userspace`.
+
+---
+
+<details>
+<summary>Building from Source (macOS & Windows)</summary>
+
+### macOS
 Requires OBS Studio (`33.0.3` in `/Applications/OBS.app`) and Homebrew:
 ```bash
 brew install cmake pkg-config libusb simde
@@ -32,22 +42,9 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 cmake --install build
 ```
-CMake automatically sparse-clones the matching `libobs` headers at configure time if `third_party/obs-studio` is not present, bundles `libusb-1.0.0.dylib` inside `Contents/Frameworks/` (LGPL-2.1 compliant), ad-hoc signs, and installs to `~/Library/Application Support/obs-studio/plugins/obs-lgx.plugin`.
+CMake automatically sparse-clones `libobs` headers at configure time if `third_party/obs-studio` is absent, bundles `libusb-1.0.0.dylib` (LGPL-2.1), and ad-hoc signs the bundle. Pass `-DLGX_ROOT=/path/to/lgx2userspace/src/liblgx` if needed.
 
-Pass `-DLGX_ROOT=/path/to/lgx2userspace/src/liblgx` if `lgx2userspace` is in a different location.
-
----
-
-## Windows (MSYS2 UCRT64 or MSVC — Community / Untested)
-
-> **Note:** Windows CMake support is provided for building `obs-lgx.dll` with WinUSB, and has not yet been hardware-tested on a Windows PC.
-
-### 1. Bind WinUSB with Zadig
-`libusb` on Windows requires WinUSB:
-1. Download [Zadig](https://zadig.akeo.ie/).
-2. Enable **Options → List All Devices**, select your card (`07ca:4710` for GC550 or `07ca:0551` for GC551), and install **WinUSB**.
-
-### 2. Build & Install (MSYS2 UCRT64)
+### Windows (MSYS2 UCRT64 or MSVC)
 From an **MSYS2 UCRT64** shell:
 ```bash
 pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-libusb mingw-w64-ucrt-x86_64-pkgconf
@@ -55,5 +52,6 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOBS_INSTALL_DIR="C:/Pr
 cmake --build build --parallel
 cmake --install build --prefix "C:/Program Files/obs-studio"
 ```
-If linking dynamically against `libusb-1.0.dll`, copy `libusb-1.0.dll` next to `obs-lgx.dll` in `obs-plugins/64bit/`.
-*(If using MSVC instead of MinGW64, pass `-DLIBUSB_DIR=<path-to-libusb-sdk>` and point `-DOBS_INSTALL_DIR` at an OBS build/SDK directory containing `obs.lib`.)*
+Copy `/ucrt64/bin/libusb-1.0.dll` next to `obs-lgx.dll` in `obs-plugins/64bit/`. *(For MSVC, pass `-DLIBUSB_DIR=<path-to-libusb-sdk>` and point `-DOBS_INSTALL_DIR` at an OBS build/SDK directory containing `obs.lib`.)*
+
+</details>

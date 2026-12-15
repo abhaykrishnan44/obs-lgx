@@ -282,7 +282,11 @@ namespace {
                     return;
                 } catch (const std::exception &e) {
                     blog(LOG_WARNING, "[obs-lgx] Failed to open %s: %s", deviceName(found.type()), e.what());
-                    setStatus(std::string(deviceName(found.type())) + " error: " + e.what(), LinkHealth::Error);
+                    std::string errMsg = std::string(deviceName(found.type())) + " error: " + e.what();
+#ifdef _WIN32
+                    errMsg += " — Make sure WinUSB is bound to 07ca:4710 (GC550) or 07ca:0551 (GC551) via Zadig.";
+#endif
+                    setStatus(errMsg, LinkHealth::Error);
                 }
             }
 
