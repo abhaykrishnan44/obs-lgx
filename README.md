@@ -16,6 +16,7 @@ Native OBS Studio capture source (`avermedia_lgx_source`) built on `liblgx-core`
 ## macOS (OBS 33.x)
 
 ### Installing a Prebuilt Release
+Download `obs-lgx-macos-arm64.zip` from the [**Releases page**](https://github.com/abhaykrishnan44/obs-lgx/releases):
 1. Copy `obs-lgx.plugin` into `~/Library/Application Support/obs-studio/plugins/`.
 2. Clear Gatekeeper quarantine (ad-hoc signed without an Apple Developer ID):
    ```bash
