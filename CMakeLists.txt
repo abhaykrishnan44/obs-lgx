@@ -80,6 +80,9 @@ if(MSVC)
     target_compile_options(obs-lgx PRIVATE /W4)
 else()
     target_compile_options(obs-lgx PRIVATE -Wall -Wextra)
+    if(MINGW)
+        target_link_options(obs-lgx PRIVATE -static-libgcc -static-libstdc++ -Wl,-Bstatic -lwinpthread -Wl,-Bdynamic)
+    endif()
 endif()
 
 target_include_directories(obs-lgx PRIVATE

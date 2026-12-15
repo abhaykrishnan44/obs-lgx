@@ -15,7 +15,7 @@ on:
 
 jobs:
   macos-arm64:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,13 +72,13 @@ jobs:
 
       - uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-libusb
-            mingw-w64-x86_64-pkg-config
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-libusb
+            mingw-w64-ucrt-x86_64-pkgconf
             git
             unzip
             curl
@@ -97,7 +97,7 @@ jobs:
             -DLGX_ROOT="$PWD/lgx2userspace/src/liblgx"
           cmake --build obs-lgx/build --parallel
           cmake --install obs-lgx/build --prefix "$PWD/dist/obs-lgx-windows-x64"
-          cp /mingw64/bin/libusb-1.0.dll "$PWD/dist/obs-lgx-windows-x64/obs-plugins/64bit/"
+          cp /ucrt64/bin/libusb-1.0.dll "$PWD/dist/obs-lgx-windows-x64/obs-plugins/64bit/"
 
       - uses: actions/upload-artifact@v4
         with:

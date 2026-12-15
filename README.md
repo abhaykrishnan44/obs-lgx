@@ -37,7 +37,7 @@ Pass `-DLGX_ROOT=/path/to/lgx2userspace/src/liblgx` if `lgx2userspace` is in a d
 
 ---
 
-## Windows (MSYS2 MinGW64 or MSVC — Community / Untested)
+## Windows (MSYS2 UCRT64 or MSVC — Community / Untested)
 
 > **Note:** Windows CMake support is provided for building `obs-lgx.dll` with WinUSB, and has not yet been hardware-tested on a Windows PC.
 
@@ -46,10 +46,10 @@ Pass `-DLGX_ROOT=/path/to/lgx2userspace/src/liblgx` if `lgx2userspace` is in a d
 1. Download [Zadig](https://zadig.akeo.ie/).
 2. Enable **Options → List All Devices**, select your card (`07ca:4710` for GC550 or `07ca:0551` for GC551), and install **WinUSB**.
 
-### 2. Build & Install (MSYS2 MinGW64)
-From an **MSYS2 MinGW64** shell:
+### 2. Build & Install (MSYS2 UCRT64)
+From an **MSYS2 UCRT64** shell:
 ```bash
-pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-libusb mingw-w64-x86_64-pkg-config
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-libusb mingw-w64-ucrt-x86_64-pkgconf
 cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DOBS_INSTALL_DIR="C:/Program Files/obs-studio"
 cmake --build build --parallel
 cmake --install build --prefix "C:/Program Files/obs-studio"
