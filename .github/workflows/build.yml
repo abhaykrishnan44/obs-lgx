@@ -1,0 +1,105 @@
+name: Build obs-lgx
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      lgx_repo:
+        description: "lgx2userspace repository (owner/repo)"
+        default: "abhaykrishnan44/lgx2userspace"
+      lgx_ref:
+        description: "lgx2userspace branch or commit"
+        default: "macos-dynamic-res"
+
+jobs:
+  macos-arm64:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: obs-lgx
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.lgx_repo || 'abhaykrishnan44/lgx2userspace' }}
+          ref: ${{ inputs.lgx_ref || 'macos-dynamic-res' }}
+          path: lgx2userspace
+
+      - name: Install build dependencies
+        run: brew install cmake pkg-config libusb simde
+
+      - name: Download OBS Studio 33.0.3 (Apple Silicon)
+        run: |
+          curl -L -o obs.dmg https://github.com/obsproject/obs-studio/releases/download/33.0.3/OBS-Studio-33.0.3-macOS-Apple.dmg
+          hdiutil attach obs.dmg -nobrowse -mountpoint /tmp/obs-mount
+
+      - name: Configure and build obs-lgx.plugin
+        run: |
+          cmake -S obs-lgx -B obs-lgx/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DOBS_APP=/tmp/obs-mount/OBS.app \
+            -DLGX_ROOT="$PWD/lgx2userspace/src/liblgx"
+          cmake --build obs-lgx/build --parallel
+
+      - name: Package artifact
+        run: |
+          hdiutil detach /tmp/obs-mount
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent "obs-lgx/build/obs-lgx.plugin" "dist/obs-lgx-macos-arm64.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: obs-lgx-macos-arm64
+          path: dist/obs-lgx-macos-arm64.zip
+
+  windows-x64:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: obs-lgx
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.lgx_repo || 'abhaykrishnan44/lgx2userspace' }}
+          ref: ${{ inputs.lgx_ref || 'macos-dynamic-res' }}
+          path: lgx2userspace
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-libusb
+            mingw-w64-x86_64-pkg-config
+            git
+            unzip
+            curl
+
+      - name: Download OBS Studio 33.0.3 (Windows x64)
+        run: |
+          curl -L -o obs.zip https://github.com/obsproject/obs-studio/releases/download/33.0.3/OBS-Studio-33.0.3-Windows-x64.zip
+          mkdir -p obs-sdk
+          unzip -q obs.zip -d obs-sdk
+
+      - name: Configure, build, and stage obs-lgx.dll
+        run: |
+          cmake -S obs-lgx -B obs-lgx/build -G "MinGW Makefiles" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DOBS_INSTALL_DIR="$PWD/obs-sdk" \
+            -DLGX_ROOT="$PWD/lgx2userspace/src/liblgx"
+          cmake --build obs-lgx/build --parallel
+          cmake --install obs-lgx/build --prefix "$PWD/dist/obs-lgx-windows-x64"
+          cp /mingw64/bin/libusb-1.0.dll "$PWD/dist/obs-lgx-windows-x64/obs-plugins/64bit/"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: obs-lgx-windows-x64
+          path: dist/obs-lgx-windows-x64/
