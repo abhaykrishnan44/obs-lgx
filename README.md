@@ -16,9 +16,11 @@ Then open **OBS Studio** → **Sources** → **`+`** → **AVerMedia LGX / LGX2 
 *(Prefer manual install? Download `obs-lgx-macos-arm64.zip` from [Releases](https://github.com/abhaykrishnan44/obs-lgx/releases), move `obs-lgx.plugin` to `~/Library/Application Support/obs-studio/plugins/`, and run `xattr -dr com.apple.quarantine "$HOME/Library/Application Support/obs-studio/plugins/obs-lgx.plugin"`.)*
 
 ### Windows (x64, OBS 33.x — Community / Untested on hardware)
-1. Download and run **`obs-lgx-windows-x64-setup.exe`** from [Releases](https://github.com/abhaykrishnan44/obs-lgx/releases) (or extract `obs-lgx-windows-x64.zip` into `C:\Program Files\obs-studio\`).
-2. **One-time USB driver setup:** Run [Zadig](https://zadig.akeo.ie/), enable **Options → List All Devices**, select **`07ca:4710`** (GC550) or **`07ca:0551`** (GC551), and install **WinUSB** (required so `libusb` can access the card on Windows).
+1. Plug your GC550 (`07ca:4710`) or GC551 (`07ca:0551`) into a **USB 3.0** port.
+2. Download and run **`obs-lgx-windows-x64-setup.exe`** from [Releases](https://github.com/abhaykrishnan44/obs-lgx/releases)—it installs the plugin into OBS Studio **and automatically binds Microsoft's `WinUSB` driver** to your card via `wdi-simple.exe` (no separate Zadig download needed).
 3. Open **OBS Studio** → **Sources** → **`+`** → **AVerMedia LGX / LGX2 Capture**.
+
+*(If your card wasn't plugged in during installation, plug it in later and run `C:\Program Files\obs-studio\obs-plugins\64bit\obs-lgx-tools\Bind-WinUSB.bat` as Administrator, or bind WinUSB with [Zadig](https://zadig.akeo.ie/).)*
 
 ---
 

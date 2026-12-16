@@ -84,6 +84,8 @@ jobs:
             mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-libusb
             mingw-w64-ucrt-x86_64-pkgconf
+            base-devel
+            autotools
             git
             unzip
             curl
@@ -95,6 +97,37 @@ jobs:
           mkdir -p obs-sdk
           unzip -q obs.zip -d obs-sdk
 
+      - name: Download libwdi and WinUSB support files
+        shell: cmd
+        run: |
+          git clone --depth 1 --branch v1.5.1 https://github.com/pbatard/libwdi.git libwdi-src
+          curl -L https://go.microsoft.com/fwlink/p/?LinkID=253170 -o wdk-redist.msi
+          curl -L https://github.com/mcuee/libusb-win32/releases/download/release_1.4.0.0/libusb-win32-bin-1.4.0.0.zip -o libusb0-redist.zip
+          curl -L https://github.com/mcuee/libusbk/releases/download/V3.1.0.0/libusbK-3.1.0.0-bin.7z -o libusbk-redist.7z
+          msiexec /a wdk-redist.msi /qn TARGETDIR=%CD%\libwdi-src\wdk
+          7z x libusb0-redist.zip -olibwdi-src\libusb0-tmp > nul
+          7z x libusbk-redist.7z -olibwdi-src\libusbk-tmp > nul
+          for /d %%D in (libwdi-src\libusb0-tmp\libusb-win32*) do move "%%D" libwdi-src\libusb0
+          for /d %%D in (libwdi-src\libusbk-tmp\libusbK*) do move "%%D" libwdi-src\libusbk
+
+      - name: Build wdi-simple.exe (automated WinUSB binder from libwdi)
+        run: |
+          cd libwdi-src
+          ./bootstrap.sh
+          ./configure \
+            --build=x86_64-w64-mingw32 \
+            --host=x86_64-w64-mingw32 \
+            --enable-examples-build \
+            --disable-debug \
+            --disable-shared \
+            --disable-32bit \
+            --with-wdkdir="$PWD/wdk/Windows Kits/8.0" \
+            --with-wdfver=1011 \
+            --with-libusb0="$PWD/libusb0" \
+            --with-libusbk="$PWD/libusbk/bin" \
+            LDFLAGS="-static"
+          make -j"$(nproc)"
+
       - name: Configure, build, and stage obs-lgx.dll
         run: |
           cmake -S obs-lgx -B obs-lgx/build -G Ninja \
@@ -104,6 +137,9 @@ jobs:
           cmake --build obs-lgx/build --parallel
           cmake --install obs-lgx/build --prefix "$PWD/dist/obs-lgx-windows-x64"
           cp /ucrt64/bin/libusb-1.0.dll "$PWD/dist/obs-lgx-windows-x64/obs-plugins/64bit/"
+          mkdir -p "$PWD/dist/obs-lgx-windows-x64/obs-plugins/64bit/obs-lgx-tools"
+          cp libwdi-src/examples/wdi-simple.exe "$PWD/dist/obs-lgx-windows-x64/obs-plugins/64bit/obs-lgx-tools/"
+          cp obs-lgx/installer/Bind-WinUSB.bat "$PWD/dist/obs-lgx-windows-x64/obs-plugins/64bit/obs-lgx-tools/"
           (cd "$PWD/dist/obs-lgx-windows-x64" && zip -r "$OLDPWD/dist/obs-lgx-windows-x64.zip" obs-plugins data)
 
       - name: Build Windows installer (.exe) with Inno Setup

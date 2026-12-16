@@ -14,3 +14,7 @@ Used under the GNU General Public License v2.0 or later (see [LICENSE](LICENSE))
 
 ## libusb-1.0 (LGPL-2.1-or-later)
 Bundled dynamically as `libusb-1.0.0.dylib` (macOS) / `libusb-1.0.dll` (Windows) under the GNU Lesser General Public License v2.1 or later: https://libusb.info/
+
+## libwdi / wdi-simple.exe (LGPL-3.0-or-later)
+Windows installer (`obs-lgx-windows-x64-setup.exe`) bundles `wdi-simple.exe` built from https://github.com/pbatard/libwdi under the GNU Lesser General Public License v3.0 or later to bind Microsoft's WinUSB driver automatically.
+
