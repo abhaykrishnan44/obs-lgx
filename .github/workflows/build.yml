@@ -117,16 +117,17 @@ jobs:
           ./configure \
             --build=x86_64-w64-mingw32 \
             --host=x86_64-w64-mingw32 \
+            --enable-toggable-debug \
             --enable-examples-build \
             --disable-debug \
             --disable-shared \
             --disable-32bit \
-            --with-wdkdir="$PWD/wdk/Windows Kits/8.0" \
+            --with-wdkdir="wdk/Windows Kits/8.0" \
             --with-wdfver=1011 \
-            --with-libusb0="$PWD/libusb0" \
-            --with-libusbk="$PWD/libusbk/bin" \
+            --with-libusb0="libusb0" \
+            --with-libusbk="libusbk/bin" \
             LDFLAGS="-static"
-          make -j"$(nproc)"
+          make
 
       - name: Configure, build, and stage obs-lgx.dll
         run: |
